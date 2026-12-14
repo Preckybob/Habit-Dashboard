@@ -1,411 +1,197 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Habit Dashboard</title>
-<meta name="claude:search" content="A personal habit dashboard built from Momentum CSV exports. It splits habits into a prayer category and everything else, with doughnut charts, weekly trend lines, completion bars and day-by-day heatmaps. Paste a new export to update it. Similar to a habit tracker or streak report.">
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--line:#e5e3dc;--a:#1d7a8c;--b:#d98a1f;--miss:#e4e2da;--empty:#f0eee8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--tx:#eceae4;--mut:#9aa0a8;--line:#30343a;--a:#4fb6c9;--b:#f0a840;--miss:#34383e;--empty:#272a2f}}
-:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--tx:#eceae4;--mut:#9aa0a8;--line:#30343a;--a:#4fb6c9;--b:#f0a840;--miss:#34383e;--empty:#272a2f}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 14px 40px;max-width:900px;margin-inline:auto}
-h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
-section{margin:22px 0}
-h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.kpi b{display:block;font-size:24px}.kpi span{color:var(--mut);font-size:12px}
-.grid2{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
-@media(max-width:620px){.grid2{grid-template-columns:1fr}}
-.card h3{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}
-.ch{position:relative;height:210px}
-.heat{overflow-x:auto}
-.row{display:flex;align-items:center;gap:8px;margin:6px 0;min-width:max-content}
-.nm{width:130px;flex:none;font-size:13px;position:sticky;left:0;background:var(--card);padding-right:4px}
-.cells{display:flex;gap:2px}
-.c{width:11px;height:20px;border-radius:3px;background:var(--empty)}
-.c.y{background:var(--col)}.c.n{background:var(--miss)}
-.st{font-size:12px;color:var(--mut);white-space:nowrap;margin-left:6px}
-details{margin-top:24px}summary{cursor:pointer;font-weight:600}
-textarea{width:100%;height:120px;margin:8px 0;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px monospace}
-button{background:var(--a);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;margin-right:6px}
-button.g{background:var(--miss);color:var(--tx)}
-.msg{font-size:13px;color:var(--mut);margin-top:6px}
-</style></head><body>
-<h1>Habit Dashboard</h1>
-<div class="sub" id="sub"></div>
-<div id="app"></div>
-<details id="upd"><summary>Update data</summary>
-<p class="msg">Paste the full Momentum CSV export (all history) and tap Update. It is remembered on this device.</p>
-<textarea id="ta" placeholder="Habit Name,Emoji,Date,Completed,Count ..."></textarea>
-<button id="go">Update</button><button class="g" id="rs">Reset to built-in data</button>
-<div class="msg" id="msg"></div></details>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>
-const BUILTIN=`Habit Name,Emoji,Date,Completed,Count
-Wake up y VAMOS!!,custom:habit_outdoors,2026-12-12,false,0
-1. תפילין,custom:habit_gratitude,2026-11-30,true,1
-1. תפילין,custom:habit_gratitude,2026-12-01,true,1
-1. תפילין,custom:habit_gratitude,2026-12-02,true,1
-1. תפילין,custom:habit_gratitude,2026-12-03,true,1
-1. תפילין,custom:habit_gratitude,2026-12-04,true,1
-1. תפילין,custom:habit_gratitude,2026-12-05,false,0
-1. תפילין,custom:habit_gratitude,2026-12-06,true,1
-1. תפילין,custom:habit_gratitude,2026-12-07,true,1
-1. תפילין,custom:habit_gratitude,2026-12-08,true,1
-1. תפילין,custom:habit_gratitude,2026-12-09,true,1
-1. תפילין,custom:habit_gratitude,2026-12-10,true,1
-1. תפילין,custom:habit_gratitude,2026-12-11,false,0
-1. תפילין,custom:habit_gratitude,2026-12-12,false,0
-1. שחרית,custom:habit_outdoors,2026-10-14,true,1
-1. שחרית,custom:habit_outdoors,2026-10-15,true,1
-1. שחרית,custom:habit_outdoors,2026-10-16,false,0
-1. שחרית,custom:habit_outdoors,2026-10-17,false,0
-1. שחרית,custom:habit_outdoors,2026-10-18,false,0
-1. שחרית,custom:habit_outdoors,2026-10-19,false,0
-1. שחרית,custom:habit_outdoors,2026-10-20,false,0
-1. שחרית,custom:habit_outdoors,2026-10-21,false,0
-1. שחרית,custom:habit_outdoors,2026-10-22,false,0
-1. שחרית,custom:habit_outdoors,2026-10-23,false,0
-1. שחרית,custom:habit_outdoors,2026-10-24,false,0
-1. שחרית,custom:habit_outdoors,2026-10-25,false,0
-1. שחרית,custom:habit_outdoors,2026-10-26,false,0
-1. שחרית,custom:habit_outdoors,2026-10-27,false,0
-1. שחרית,custom:habit_outdoors,2026-10-28,false,0
-1. שחרית,custom:habit_outdoors,2026-10-29,false,0
-1. שחרית,custom:habit_outdoors,2026-10-30,false,0
-1. שחרית,custom:habit_outdoors,2026-10-31,false,0
-1. שחרית,custom:habit_outdoors,2026-11-01,false,0
-1. שחרית,custom:habit_outdoors,2026-11-02,false,0
-1. שחרית,custom:habit_outdoors,2026-11-03,false,0
-1. שחרית,custom:habit_outdoors,2026-11-04,false,0
-1. שחרית,custom:habit_outdoors,2026-11-05,false,0
-1. שחרית,custom:habit_outdoors,2026-11-06,false,0
-1. שחרית,custom:habit_outdoors,2026-11-07,false,0
-1. שחרית,custom:habit_outdoors,2026-11-08,false,0
-1. שחרית,custom:habit_outdoors,2026-11-09,false,0
-1. שחרית,custom:habit_outdoors,2026-11-10,false,0
-1. שחרית,custom:habit_outdoors,2026-11-11,true,1
-1. שחרית,custom:habit_outdoors,2026-11-12,true,1
-1. שחרית,custom:habit_outdoors,2026-11-13,false,0
-1. שחרית,custom:habit_outdoors,2026-11-14,false,0
-1. שחרית,custom:habit_outdoors,2026-11-15,false,0
-1. שחרית,custom:habit_outdoors,2026-11-16,true,1
-1. שחרית,custom:habit_outdoors,2026-11-17,true,1
-1. שחרית,custom:habit_outdoors,2026-11-18,true,1
-1. שחרית,custom:habit_outdoors,2026-11-19,true,1
-1. שחרית,custom:habit_outdoors,2026-11-20,true,1
-1. שחרית,custom:habit_outdoors,2026-11-21,false,0
-1. שחרית,custom:habit_outdoors,2026-11-22,false,0
-1. שחרית,custom:habit_outdoors,2026-11-23,false,0
-1. שחרית,custom:habit_outdoors,2026-11-24,true,1
-1. שחרית,custom:habit_outdoors,2026-11-25,false,0
-1. שחרית,custom:habit_outdoors,2026-11-26,false,0
-1. שחרית,custom:habit_outdoors,2026-11-27,false,0
-1. שחרית,custom:habit_outdoors,2026-11-28,true,1
-1. שחרית,custom:habit_outdoors,2026-11-29,false,0
-1. שחרית,custom:habit_outdoors,2026-11-30,false,0
-1. שחרית,custom:habit_outdoors,2026-12-01,true,1
-1. שחרית,custom:habit_outdoors,2026-12-02,true,1
-1. שחרית,custom:habit_outdoors,2026-12-03,true,1
-1. שחרית,custom:habit_outdoors,2026-12-04,true,1
-1. שחרית,custom:habit_outdoors,2026-12-05,false,0
-1. שחרית,custom:habit_outdoors,2026-12-06,true,1
-1. שחרית,custom:habit_outdoors,2026-12-07,false,0
-1. שחרית,custom:habit_outdoors,2026-12-08,true,1
-1. שחרית,custom:habit_outdoors,2026-12-09,true,1
-1. שחרית,custom:habit_outdoors,2026-12-10,true,1
-1. שחרית,custom:habit_outdoors,2026-12-11,true,1
-1. שחרית,custom:habit_outdoors,2026-12-12,true,1
-Oud,custom:habit_music,2026-11-22,true,1
-Oud,custom:habit_music,2026-11-23,true,1
-Oud,custom:habit_music,2026-11-24,true,1
-Oud,custom:habit_music,2026-11-25,true,1
-Oud,custom:habit_music,2026-11-26,true,1
-Oud,custom:habit_music,2026-11-27,true,1
-Oud,custom:habit_music,2026-11-28,false,0
-Oud,custom:habit_music,2026-11-29,true,1
-Oud,custom:habit_music,2026-11-30,true,1
-Oud,custom:habit_music,2026-12-01,true,1
-Oud,custom:habit_music,2026-12-02,true,1
-Oud,custom:habit_music,2026-12-03,true,1
-Oud,custom:habit_music,2026-12-04,true,1
-Oud,custom:habit_music,2026-12-05,false,0
-Oud,custom:habit_music,2026-12-06,true,1
-Oud,custom:habit_music,2026-12-07,false,0
-Oud,custom:habit_music,2026-12-08,true,1
-Oud,custom:habit_music,2026-12-09,true,1
-Oud,custom:habit_music,2026-12-10,true,1
-Oud,custom:habit_music,2026-12-11,false,0
-Oud,custom:habit_music,2026-12-12,false,0
-1. מנחה,custom:habit_gratitude,2026-10-14,false,0
-1. מנחה,custom:habit_gratitude,2026-10-15,false,0
-1. מנחה,custom:habit_gratitude,2026-10-16,false,0
-1. מנחה,custom:habit_gratitude,2026-10-17,false,0
-1. מנחה,custom:habit_gratitude,2026-10-18,false,0
-1. מנחה,custom:habit_gratitude,2026-10-19,false,0
-1. מנחה,custom:habit_gratitude,2026-10-20,false,0
-1. מנחה,custom:habit_gratitude,2026-10-21,false,0
-1. מנחה,custom:habit_gratitude,2026-10-22,false,0
-1. מנחה,custom:habit_gratitude,2026-10-23,false,0
-1. מנחה,custom:habit_gratitude,2026-10-24,false,0
-1. מנחה,custom:habit_gratitude,2026-10-25,false,0
-1. מנחה,custom:habit_gratitude,2026-10-26,false,0
-1. מנחה,custom:habit_gratitude,2026-10-27,false,0
-1. מנחה,custom:habit_gratitude,2026-10-28,false,0
-1. מנחה,custom:habit_gratitude,2026-10-29,false,0
-1. מנחה,custom:habit_gratitude,2026-10-30,false,0
-1. מנחה,custom:habit_gratitude,2026-10-31,false,0
-1. מנחה,custom:habit_gratitude,2026-11-01,false,0
-1. מנחה,custom:habit_gratitude,2026-11-02,false,0
-1. מנחה,custom:habit_gratitude,2026-11-03,false,0
-1. מנחה,custom:habit_gratitude,2026-11-04,false,0
-1. מנחה,custom:habit_gratitude,2026-11-05,false,0
-1. מנחה,custom:habit_gratitude,2026-11-06,false,0
-1. מנחה,custom:habit_gratitude,2026-11-07,false,0
-1. מנחה,custom:habit_gratitude,2026-11-08,false,0
-1. מנחה,custom:habit_gratitude,2026-11-09,false,0
-1. מנחה,custom:habit_gratitude,2026-11-10,false,0
-1. מנחה,custom:habit_gratitude,2026-11-11,true,1
-1. מנחה,custom:habit_gratitude,2026-11-12,true,1
-1. מנחה,custom:habit_gratitude,2026-11-13,false,0
-1. מנחה,custom:habit_gratitude,2026-11-14,false,0
-1. מנחה,custom:habit_gratitude,2026-11-15,true,1
-1. מנחה,custom:habit_gratitude,2026-11-16,true,1
-1. מנחה,custom:habit_gratitude,2026-11-17,true,1
-1. מנחה,custom:habit_gratitude,2026-11-18,true,1
-1. מנחה,custom:habit_gratitude,2026-11-19,true,1
-1. מנחה,custom:habit_gratitude,2026-11-20,false,0
-1. מנחה,custom:habit_gratitude,2026-11-21,false,0
-1. מנחה,custom:habit_gratitude,2026-11-22,true,1
-1. מנחה,custom:habit_gratitude,2026-11-23,true,1
-1. מנחה,custom:habit_gratitude,2026-11-24,true,1
-1. מנחה,custom:habit_gratitude,2026-11-25,true,1
-1. מנחה,custom:habit_gratitude,2026-11-26,true,1
-1. מנחה,custom:habit_gratitude,2026-11-27,true,1
-1. מנחה,custom:habit_gratitude,2026-11-28,true,1
-1. מנחה,custom:habit_gratitude,2026-11-29,false,0
-1. מנחה,custom:habit_gratitude,2026-11-30,true,1
-1. מנחה,custom:habit_gratitude,2026-12-01,true,1
-1. מנחה,custom:habit_gratitude,2026-12-02,false,0
-1. מנחה,custom:habit_gratitude,2026-12-03,true,1
-1. מנחה,custom:habit_gratitude,2026-12-04,true,1
-1. מנחה,custom:habit_gratitude,2026-12-05,true,1
-1. מנחה,custom:habit_gratitude,2026-12-06,true,1
-1. מנחה,custom:habit_gratitude,2026-12-07,true,1
-1. מנחה,custom:habit_gratitude,2026-12-08,true,1
-1. מנחה,custom:habit_gratitude,2026-12-09,true,1
-1. מנחה,custom:habit_gratitude,2026-12-10,true,1
-1. מנחה,custom:habit_gratitude,2026-12-11,true,1
-1. מנחה,custom:habit_gratitude,2026-12-12,true,1
-1. ערבית,custom:habit_outdoors,2026-10-14,false,0
-1. ערבית,custom:habit_outdoors,2026-10-15,true,1
-1. ערבית,custom:habit_outdoors,2026-10-16,false,0
-1. ערבית,custom:habit_outdoors,2026-10-17,false,0
-1. ערבית,custom:habit_outdoors,2026-10-18,false,0
-1. ערבית,custom:habit_outdoors,2026-10-19,false,0
-1. ערבית,custom:habit_outdoors,2026-10-20,false,0
-1. ערבית,custom:habit_outdoors,2026-10-21,false,0
-1. ערבית,custom:habit_outdoors,2026-10-22,false,0
-1. ערבית,custom:habit_outdoors,2026-10-23,false,0
-1. ערבית,custom:habit_outdoors,2026-10-24,false,0
-1. ערבית,custom:habit_outdoors,2026-10-25,false,0
-1. ערבית,custom:habit_outdoors,2026-10-26,false,0
-1. ערבית,custom:habit_outdoors,2026-10-27,false,0
-1. ערבית,custom:habit_outdoors,2026-10-28,false,0
-1. ערבית,custom:habit_outdoors,2026-10-29,false,0
-1. ערבית,custom:habit_outdoors,2026-10-30,false,0
-1. ערבית,custom:habit_outdoors,2026-10-31,false,0
-1. ערבית,custom:habit_outdoors,2026-11-01,false,0
-1. ערבית,custom:habit_outdoors,2026-11-02,false,0
-1. ערבית,custom:habit_outdoors,2026-11-03,false,0
-1. ערבית,custom:habit_outdoors,2026-11-04,false,0
-1. ערבית,custom:habit_outdoors,2026-11-05,false,0
-1. ערבית,custom:habit_outdoors,2026-11-06,false,0
-1. ערבית,custom:habit_outdoors,2026-11-07,false,0
-1. ערבית,custom:habit_outdoors,2026-11-08,false,0
-1. ערבית,custom:habit_outdoors,2026-11-09,false,0
-1. ערבית,custom:habit_outdoors,2026-11-10,false,0
-1. ערבית,custom:habit_outdoors,2026-11-11,true,1
-1. ערבית,custom:habit_outdoors,2026-11-12,true,1
-1. ערבית,custom:habit_outdoors,2026-11-13,false,0
-1. ערבית,custom:habit_outdoors,2026-11-14,false,0
-1. ערבית,custom:habit_outdoors,2026-11-15,true,1
-1. ערבית,custom:habit_outdoors,2026-11-16,true,1
-1. ערבית,custom:habit_outdoors,2026-11-17,true,1
-1. ערבית,custom:habit_outdoors,2026-11-18,true,1
-1. ערבית,custom:habit_outdoors,2026-11-19,false,0
-1. ערבית,custom:habit_outdoors,2026-11-20,false,0
-1. ערבית,custom:habit_outdoors,2026-11-21,true,1
-1. ערבית,custom:habit_outdoors,2026-11-22,true,1
-1. ערבית,custom:habit_outdoors,2026-11-23,true,1
-1. ערבית,custom:habit_outdoors,2026-11-24,true,1
-1. ערבית,custom:habit_outdoors,2026-11-25,true,1
-1. ערבית,custom:habit_outdoors,2026-11-26,true,1
-1. ערבית,custom:habit_outdoors,2026-11-27,true,1
-1. ערבית,custom:habit_outdoors,2026-11-28,true,1
-1. ערבית,custom:habit_outdoors,2026-11-29,true,1
-1. ערבית,custom:habit_outdoors,2026-11-30,true,1
-1. ערבית,custom:habit_outdoors,2026-12-01,true,1
-1. ערבית,custom:habit_outdoors,2026-12-02,true,1
-1. ערבית,custom:habit_outdoors,2026-12-03,true,1
-1. ערבית,custom:habit_outdoors,2026-12-04,true,1
-1. ערבית,custom:habit_outdoors,2026-12-05,true,1
-1. ערבית,custom:habit_outdoors,2026-12-06,true,1
-1. ערבית,custom:habit_outdoors,2026-12-07,true,1
-1. ערבית,custom:habit_outdoors,2026-12-08,true,1
-1. ערבית,custom:habit_outdoors,2026-12-09,false,0
-1. ערבית,custom:habit_outdoors,2026-12-10,true,1
-1. ערבית,custom:habit_outdoors,2026-12-11,true,1
-1. ערבית,custom:habit_outdoors,2026-12-12,true,1
-עליה לשנים מקרא,custom:habit_study,2026-11-25,true,1
-עליה לשנים מקרא,custom:habit_study,2026-11-26,true,1
-עליה לשנים מקרא,custom:habit_study,2026-11-27,false,0
-עליה לשנים מקרא,custom:habit_study,2026-11-28,false,0
-עליה לשנים מקרא,custom:habit_study,2026-11-29,true,1
-עליה לשנים מקרא,custom:habit_study,2026-11-30,true,1
-עליה לשנים מקרא,custom:habit_study,2026-12-01,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-02,true,1
-עליה לשנים מקרא,custom:habit_study,2026-12-03,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-04,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-05,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-06,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-07,true,1
-עליה לשנים מקרא,custom:habit_study,2026-12-08,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-09,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-10,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-11,false,0
-עליה לשנים מקרא,custom:habit_study,2026-12-12,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-23,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-24,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-25,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-26,false,1
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-27,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-28,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-29,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-11-30,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-01,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-02,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-03,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-04,false,1
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-05,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-06,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-07,true,2
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-08,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-09,false,1
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-10,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-11,false,0
-2/3 meals were Healthy and light?,custom:habit_eat,2026-12-12,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-21,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-22,true,1
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-23,true,1
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-24,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-25,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-26,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-27,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-28,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-29,true,1
-Initiate Night Routine trigger,custom:habit_sleep,2026-11-30,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-01,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-02,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-03,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-04,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-05,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-06,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-07,true,1
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-08,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-09,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-10,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-11,false,0
-Initiate Night Routine trigger,custom:habit_sleep,2026-12-12,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-03,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-04,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-05,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-06,true,1
-5 דקות לשחרית,custom:habit_study,2026-12-07,true,1
-5 דקות לשחרית,custom:habit_study,2026-12-08,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-09,true,1
-5 דקות לשחרית,custom:habit_study,2026-12-10,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-11,false,0
-5 דקות לשחרית,custom:habit_study,2026-12-12,false,0
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-07,true,1
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-08,false,0
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-09,true,1
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-10,false,0
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-11,false,0
-Pause and contemplate your commitments,custom:habit_outdoors,2026-12-12,false,0`;
-const CUTOFF='2026-11-11'; // השם ואני habits count from here
-const HASHEM=['תפילין','שחרית','מנחה','ערבית'];
-let charts=[];
-function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/\r/g,'');
-for(let i=0;i<t.length;i++){const ch=t[i];
-if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
-else if(ch==='"')q=true;else if(ch===','){r.push(f);f=''}else if(ch==='\n'){r.push(f);rows.push(r);r=[];f=''}else f+=ch}
-if(f||r.length){r.push(f);rows.push(r)}
-const h=rows.shift().map(s=>s.trim());const ix=n=>h.indexOf(n);
-return rows.filter(x=>x.length>=4).map(x=>({name:x[ix('Habit Name')].trim(),date:x[ix('Date')].trim(),done:x[ix('Completed')].trim()==='true'}))}
-const cat=n=>HASHEM.some(w=>n.includes(w))?0:1;
-const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function wk(d){const x=new Date(d+'T00:00:00Z');const k=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-k);return x.toISOString().slice(0,10)}
-function render(csv){
-charts.forEach(c=>c.destroy());charts=[];
-const rows=parseCSV(csv);if(!rows.length)throw new Error('No rows found');
-const last=rows.reduce((m,r)=>r.date>m?r.date:m,'0');
-// habits
-const H={};
-rows.forEach(r=>{(H[r.name]=H[r.name]||{name:r.name,cat:cat(r.name),days:{}}).days[r.date]=r.done});
-Object.values(H).forEach(h=>{
- let ds=Object.keys(h.days).sort();
- if(h.cat===0)ds=ds.filter(d=>d>=CUTOFF);
- // today still in progress: ignore if not completed
- if(ds.length&&ds[ds.length-1]===last&&!h.days[last])ds.pop();
- h.ds=ds;h.total=ds.length;h.done=ds.filter(d=>h.days[d]).length;
- let cur=0;for(let i=ds.length-1;i>=0&&h.days[ds[i]];i--)cur++;
- let best=0,run=0;ds.forEach(d=>{run=h.days[d]?run+1:0;best=Math.max(best,run)});
- h.cur=cur;h.best=best;h.rate=h.total?h.done/h.total:0;
-});
-const hs=Object.values(H).filter(h=>h.total>0);
-const cats=[{t:'השם ואני',c:'--a',id:0},{t:'The rest',c:'--b',id:1}];
-document.getElementById('sub').textContent='Data through '+last+' · '+hs.length+' habits · השם ואני counted from '+CUTOFF;
-const app=document.getElementById('app');app.innerHTML='';
-cats.forEach(C=>{
- const list=hs.filter(h=>h.cat===C.id).sort((a,b)=>b.rate-a.rate);
- const sec=document.createElement('section');
- if(!list.length){sec.innerHTML='<h2><span class="dot" style="background:var('+C.c+')"></span><span dir="auto">'+C.t+'</span></h2><div class="card">No data yet.</div>';app.appendChild(sec);return}
- const D=list.reduce((s,h)=>s+h.done,0),T=list.reduce((s,h)=>s+h.total,0);
- const bestCur=Math.max(...list.map(h=>h.cur));
- sec.innerHTML=`<h2><span class="dot" style="background:var(${C.c})"></span><span dir="auto">${C.t}</span></h2>
- <div class="kpis"><div class="card kpi"><b>${Math.round(D/T*100)}%</b><span>overall completion</span></div>
- <div class="card kpi"><b>${D}<small style="font-size:14px;color:var(--mut)"> / ${T}</small></b><span>check-ins done</span></div>
- <div class="card kpi"><b>${bestCur}</b><span>longest current streak (days)</span></div></div>
- <div class="grid2"><div class="card"><h3>Done vs missed</h3><div class="ch"><canvas id="p${C.id}"></canvas></div></div>
- <div class="card"><h3>Completion by habit (%)</h3><div class="ch"><canvas id="b${C.id}"></canvas></div></div></div>
- <div class="card" style="margin-top:10px"><h3>Weekly completion (%)</h3><div class="ch"><canvas id="w${C.id}"></canvas></div></div>
- <div class="card heat" style="margin-top:10px"><h3>Day by day</h3><div id="h${C.id}"></div></div>`;
- app.appendChild(sec);
- const col=css(C.c),tx=css('--mut'),ln=css('--line');
- Chart.defaults.color=tx;
- charts.push(new Chart(document.getElementById('p'+C.id),{type:'doughnut',data:{labels:['Done','Missed'],datasets:[{data:[D,T-D],backgroundColor:[col,css('--miss')],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'}}}}));
- charts.push(new Chart(document.getElementById('b'+C.id),{type:'bar',data:{labels:list.map(h=>h.name.replace(/^\d+\.\s*/,'')),datasets:[{data:list.map(h=>Math.round(h.rate*100)),backgroundColor:col,borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:100,grid:{color:ln}},y:{grid:{display:false}}}}}));
- const W={};list.forEach(h=>h.ds.forEach(d=>{const k=wk(d);(W[k]=W[k]||[0,0]);W[k][1]++;if(h.days[d])W[k][0]++}));
- const wks=Object.keys(W).sort();
- charts.push(new Chart(document.getElementById('w'+C.id),{type:'line',data:{labels:wks.map(w=>w.slice(5)),datasets:[{data:wks.map(k=>Math.round(W[k][0]/W[k][1]*100)),borderColor:col,backgroundColor:col+'33',fill:true,tension:.3,pointRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:ln}},x:{grid:{display:false},title:{display:true,text:'week starting'}}}}}));
- // heatmap
- const all=[...new Set(list.flatMap(h=>h.ds))].sort();
- let html='';
- list.forEach(h=>{
-  const cells=all.map(d=>h.days[d]===undefined||!h.ds.includes(d)?'<div class="c" title="'+d+'"></div>':'<div class="c '+(h.days[d]?'y':'n')+'" title="'+d+'"></div>').join('');
-  html+=`<div class="row"><div class="nm" dir="auto">${h.name.replace(/^\d+\.\s*/,'')}</div><div class="cells" style="--col:${col}">${cells}</div><div class="st">🔥${h.cur} · best ${h.best}</div></div>`});
- document.getElementById('h'+C.id).innerHTML=html;
-});
-}
-function load(){let s=null;try{s=localStorage.getItem('momentumCsv')}catch(e){}
- try{render(s||BUILTIN)}catch(e){render(BUILTIN)}}
-document.getElementById('go').onclick=()=>{const v=document.getElementById('ta').value.trim();const m=document.getElementById('msg');
- try{render(v);try{localStorage.setItem('momentumCsv',v)}catch(e){}m.textContent='Updated.';window.scrollTo(0,0)}catch(e){m.textContent='Could not read that CSV: '+e.message;load()}};
-document.getElementById('rs').onclick=()=>{try{localStorage.removeItem('momentumCsv')}catch(e){}render(BUILTIN);document.getElementById('msg').textContent='Reset.'};
-load();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Habit Dashboard</title>
+  <style>
+    :root{--bg:#f6f5f1;--card:#fff;--text:#20242a;--muted:#69707a;--line:#dfddd5;--accent:#1d7a8c;--accent2:#d98a1f;--miss:#e5e3dc;--good:#35a66f}
+    @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#202329;--text:#eeece6;--muted:#a5aab2;--line:#353941;--accent:#55b7c8;--accent2:#f0a840;--miss:#3a3e45}}
+    *{box-sizing:border-box}body{margin:0 auto;max-width:980px;padding:16px 14px 48px;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+    h1{margin:4px 0 2px;font-size:24px}.sub{color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar select,.toolbar button,.upload-row input{max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--text)}
+    section{margin:22px 0}h2{margin:0 0 10px;font-size:18px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--muted);font-size:12px}
+    .grid2{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.chart{height:220px}.wide{margin-top:10px}.heat{overflow-x:auto;margin-top:10px}.row{display:flex;align-items:center;gap:8px;min-width:max-content;margin:6px 0}.nm{width:150px;position:sticky;left:0;background:var(--card);font-size:13px}.cells{display:flex;gap:2px}.cell{width:10px;height:20px;border-radius:3px;background:#eceae3}.cell.y{background:var(--col)}.cell.n{background:var(--miss)}.cell.x{background:transparent;border:1px dashed var(--line)}.metric{font-size:12px;color:var(--muted)}
+    .upload-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.upload{padding:10px}.upload h3{margin:0 0 4px;font-size:14px}.upload p{margin:4px 0 8px;color:var(--muted);font-size:12px}.upload input{width:100%;margin-bottom:6px}.upload button,.toolbar button{border:0;border-radius:8px;padding:8px 11px;background:var(--accent);color:white;cursor:pointer}.upload button.secondary{background:var(--card);color:var(--text);border:1px solid var(--line)}
+    .attention li{margin:6px 0}.attention strong{color:var(--text)}.reflection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reflection-grid input,.reflection-grid textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--text);font:inherit}.reflection-grid textarea{min-height:75px}.msg{color:var(--muted);font-size:12px}
+    @media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.upload-grid,.reflection-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <h1>Habit Dashboard</h1>
+  <div class="sub" id="sub">Loading habits.csv...</div>
+  <div class="toolbar">
+    <label>Period
+      <select id="period">
+        <option value="7">Past week</option><option value="14">Past 2 weeks</option><option value="30">Past month</option>
+        <option value="90">Past quarter</option><option value="180">Past semester</option><option value="365">Past year</option>
+      </select>
+    </label>
+    <label>View
+      <select id="habitView"><option value="all">All habits</option></select>
+    </label>
+    <label>Archive
+      <select id="archive"><option value="active">Active habits.csv</option></select>
+    </label>
+  </div>
+  <div id="app"></div>
+  <section class="upload-grid">
+    <div class="card upload">
+      <h3>1. Habit CSV</h3><p>Preview a Momentum export. This replaces the active view for this tab only.</p>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <button id="csvLoad">Preview CSV</button>
+    </div>
+    <div class="card upload">
+      <h3>2. Parameters JSON</h3><p>Set planned exceptions and custom categories.</p>
+      <input id="paramsFile" type="file" accept=".json,application/json">
+      <button id="paramsLoad">Load parameters</button>
+    </div>
+    <div class="card upload">
+      <h3>3. Monthly reflections</h3><p>Upload prior JSON or Markdown, or download a backup.</p>
+      <input id="reflectionFile" type="file" accept=".json,.md,.txt,application/json,text/markdown,text/plain">
+      <button id="reflectionLoad">Import reflections</button>
+      <button id="reflectionDownload" class="secondary">Download JSON</button>
+      <button id="reflectionMarkdownDownload" class="secondary">Download Markdown</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Monthly reflection</h2>
+    <div class="reflection-grid">
+      <label>Month<input id="reflectionMonth" type="month"></label>
+      <label>What became easier?<textarea id="reflectionEasy"></textarea></label>
+      <label>What blocked progress?<textarea id="reflectionBlocked"></textarea></label>
+      <label>One change to test next month?<textarea id="reflectionNext"></textarea></label>
+    </div>
+    <button id="reflectionSave" style="margin-top:8px">Save reflection</button>
+  </section>
+  <div id="messages"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script>
+    const state={csv:'',rows:[],params:{plannedExceptions:[],categories:[]},reflections:[],charts:[],period:7,view:'all',archive:'active'};
+    const css=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    function message(text){document.getElementById('messages').innerHTML=`<div class="card msg" style="margin-top:10px">${esc(text)}</div>`}
+    function parseCSV(text){
+      const rows=[];let row=[],field='',quoted=false;text=text.replace(/^\uFEFF/,'').replace(/\r/g,'');
+      for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='\"'&&text[i+1]==='\"'){field+='\"';i++}else if(ch==='\"')quoted=false;else field+=ch}else if(ch==='\"')quoted=true;else if(ch===','){row.push(field);field=''}else if(ch==='\\n'){row.push(field);rows.push(row);row=[];field=''}else field+=ch}
+      if(field||row.length){row.push(field);rows.push(row)}if(!rows.length)throw new Error('CSV is empty');
+      const header=rows.shift().map(v=>v.trim().toLowerCase());const ix=n=>header.findIndex(v=>v===n);
+      const ni=ix('habit name'),di=ix('date'),ci=ix('completed');if(ni<0||di<0||ci<0)throw new Error('Required columns: Habit Name, Date, Completed');
+      return rows.filter(r=>r.length>=header.length).map(r=>({name:(r[ni]||'').trim(),date:(r[di]||'').trim(),done:(r[ci]||'').trim().toLowerCase()==='true'})).filter(r=>r.name&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date));
+    }
+    function exception(habit,date){return state.params.plannedExceptions.some(e=>(e.habit===habit||e.habit==='*')&&e.date===date)}
+    function addDays(date,days){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+    function weekStart(date){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
+    function buildHabits(rows){
+      const map=new Map();rows.forEach(r=>{if(!map.has(r.name))map.set(r.name,{name:r.name,days:new Map()});map.get(r.name).days.set(r.date,r.done)});
+      return [...map.values()].map(habit=>{
+        const dates=[...habit.days.keys()].sort();let considered=dates.filter(d=>!exception(habit.name,d));const done=considered.filter(d=>habit.days.get(d)).length;
+        let current=0;for(let i=considered.length-1;i>=0&&habit.days.get(considered[i]);i--)current++;
+        let best=0,run=0;considered.forEach(d=>{run=habit.days.get(d)?run+1:0;best=Math.max(best,run)});
+        let streak=0;for(let i=considered.length-1;i>=0;i--)if(habit.days.get(considered[i]))streak++;else break;
+        return {...habit,dates,considered,total:considered.length,done,best,current,streak,rate:considered.length?done/considered.length:0};
+      }).filter(h=>h.total>0);
+    }
+    function periodRange(latest,days){const end=new Date(latest+'T00:00:00Z');const start=new Date(end);start.setUTCDate(start.getUTCDate()-(days-1));return[start.toISOString().slice(0,10),latest]}
+    function destroyCharts(){state.charts.forEach(c=>c.destroy());state.charts=[]}
+    function render(csv){
+      destroyCharts();state.rows=parseCSV(csv);if(!state.rows.length)throw new Error('No habit rows found');
+      const latest=state.rows.reduce((m,r)=>r.date>m?r.date:m,'0');const [start,end]=periodRange(latest,state.period);
+      let habits=buildHabits(state.rows).map(h=>{
+        const considered=h.considered.filter(d=>d>=start&&d<=end);const done=considered.filter(d=>h.days.get(d)).length;
+        let current=0;for(let i=considered.length-1;i>=0&&h.days.get(considered[i]);i--)current++;
+        let best=0,run=0;considered.forEach(d=>{run=h.days.get(d)?run+1:0;best=Math.max(best,run)});
+        return {...h,considered,total:considered.length,done,current,best,rate:considered.length?done/considered.length:0};
+      }).filter(h=>h.total>0);
+      if(!habits.length)throw new Error('No planned check-ins in this period');
+      document.getElementById('sub').textContent=`Data through ${latest} · ${habits.length} habits · ${start} to ${end}`;
+      updateHabitOptions(habits);
+      const categories=customCategories(habits);
+      document.getElementById('app').innerHTML='';
+      if(state.view==='all'){
+        renderCategory(habits,'All habits','--accent','all');
+        categories.forEach((category,index)=>renderCategory(habits.filter(h=>category.habits.includes(h.name)),category.name,category.color||'--accent2','cat'+index));
+      }else{
+        const habit=habits.find(h=>h.name===state.view);if(habit)renderCategory([habit],displayName(habit.name),'--accent','habit');
+      }
+    }
+    function displayName(name){return name.startsWith('!')?name.slice(1).trim():name}
+    function customCategories(habits){
+      const categories=[];
+      if(habits.some(h=>h.name.startsWith('!')))categories.push({name:'!',color:'--accent2',habits:habits.filter(h=>h.name.startsWith('!')).map(h=>h.name)});
+      state.params.categories.forEach((category,index)=>{if(category&&category.name&&Array.isArray(category.habits))categories.push({...category,color:index%2?'--accent2':'--accent'})});
+      return categories;
+    }
+    function updateHabitOptions(habits){
+      const select=document.getElementById('habitView');const current=select.value;const names=[...new Set(habits.map(h=>h.name))].sort();
+      select.innerHTML='<option value="all">All habits</option>'+names.map(n=>`<option value="${esc(n)}">${esc(displayName(n))}</option>`).join('');
+      select.value=names.includes(current)?current:'all';
+    }
+    function renderCategory(habits,title,colorVar,id){
+      if(!habits.length)return;habits=[...habits].sort((a,b)=>b.rate-a.rate);
+      const done=habits.reduce((n,h)=>n+h.done,0),total=habits.reduce((n,h)=>n+h.total,0),longest=Math.max(...habits.map(h=>h.current));
+      const section=document.createElement('section');section.innerHTML=`<h2><span class="dot" style="background:var(${colorVar})"></span>${esc(title)}</h2>
+        <div class="kpis"><div class="card kpi"><b>${total?Math.round(done/total*100):0}%</b><span>overall completion</span></div>
+        <div class="card kpi"><b>${done}/${total}</b><span>planned check-ins</span></div><div class="card kpi"><b>${longest}</b><span>longest streak</span></div>
+        <div class="card kpi"><b>${periodComparison(habits)}</b><span>vs previous period</span></div></div>
+        <div class="grid2"><div class="card"><h3>Done vs missed</h3><div class="chart"><canvas id="p${id}"></canvas></div></div>
+        <div class="card"><h3>Completion by habit (%)</h3><div class="chart"><canvas id="b${id}"></canvas></div></div></div>
+        <div class="card wide"><h3>Weekly completion</h3><div class="chart"><canvas id="w${id}"></canvas></div></div>
+        <div class="card wide"><h3>Needs attention</h3><ul class="attention">${needsAttention(habits)}</ul></div>
+        <div class="card heat"><h3>Day by day</h3><div id="h${id}"></div></div>`;
+      document.getElementById('app').appendChild(section);
+      const color=css(colorVar),muted=css('--muted'),line=css('--line');
+      Chart.defaults.color=muted;
+      state.charts.push(new Chart(document.getElementById('p'+id),{type:'doughnut',data:{labels:['Done','Missed'],datasets:[{data:[done,total-done],backgroundColor:[color,css('--miss')],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'62%'}}));
+      state.charts.push(new Chart(document.getElementById('b'+id),{type:'bar',data:{labels:habits.map(h=>displayName(h.name)),datasets:[{data:habits.map(h=>Math.round(h.rate*100)),backgroundColor:color,borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{min:0,max:100,grid:{color:line}},y:{grid:{display:false}}},plugins:{legend:{display:false}}}}));
+      const weeks=new Map();habits.forEach(h=>h.considered.forEach(d=>{const w=weekStart(d),v=weeks.get(w)||[0,0];v[1]++;if(h.days.get(d))v[0]++;weeks.set(w,v)}));const keys=[...weeks.keys()].sort();
+      state.charts.push(new Chart(document.getElementById('w'+id),{type:'line',data:{labels:keys.map(k=>k.slice(5)),datasets:[{data:keys.map(k=>Math.round(weeks.get(k)[0]/weeks.get(k)[1]*100)),borderColor:color,backgroundColor:color+'33',fill:true,tension:.3}]},options:{maintainAspectRatio:false,scales:{y:{min:0,max:100,grid:{color:line}},x:{grid:{display:false}}},plugins:{legend:{display:false}}}}));
+      const allDates=[...new Set(habits.flatMap(h=>h.considered))].sort();
+      document.getElementById('h'+id).innerHTML=habits.map(h=>{
+        const cells=allDates.map(d=>exception(h.name,d)?`<span class="cell x" title="${d}: not planned"></span>`:`<span class="cell ${h.days.get(d)?'y':'n'}" title="${d}"></span>`).join('');
+        return `<div class="row"><div class="nm">${esc(displayName(h.name))}</div><div class="cells" style="--col:${color}">${cells}</div><div class="metric">${h.done}/${h.total} · streak ${h.current} · best ${h.best}</div></div>`;
+      }).join('');
+    }
+    function periodComparison(habits){
+      const latest=state.rows.reduce((m,r)=>r.date>m?r.date:m,'0');const end=addDays(latest,-state.period),start=addDays(end,-state.period+1);
+      let current=0,currentTotal=0,previous=0,previousTotal=0;
+      habits.forEach(h=>h.considered.forEach(d=>{if(d>=addDays(latest,-state.period+1)&&d<=latest){currentTotal++;if(h.days.get(d))current++}}));
+      state.rows.forEach(r=>{if(r.date>=start&&r.date<=end&&!exception(r.name,r.date)){previousTotal++;if(r.done)previous++}});
+      if(!previousTotal)return '—';
+      const delta=Math.round(current/currentTotal*100)-Math.round(previous/previousTotal*100);
+      return `${delta>0?'↑':'↓'} ${Math.abs(delta)} pts`;
+    }
+    function needsAttention(habits){
+      return [...habits].sort((a,b)=>a.rate-b.rate).slice(0,5).map(h=>{
+        const weekday=weekdayPattern(h);const action=h.rate<.5?'Consider simplifying or moving this habit':h.rate<.75?'Protect weak weekdays and recover quickly':'Keep it, and test whether it can support another goal';
+        return `<li><strong>${esc(displayName(h.name))}</strong>: ${Math.round(h.rate*100)}% · weakest ${weekday.weak} · ${esc(action)}</li>`;
+      }).join('');
+    }
+    function weekdayPattern(habit){
+      const totals=[0,0,0,0,0,0,0],done=[0,0,0,0,0,0,0];habit.considered.forEach(d=>{if(exception(habit.name,d))return;const w=new Date(d+'T00:00:00Z').getUTCDay();totals[w]++;if(habit.days.get(d))done[w]++});
+      const names=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let weak='—',weakRate=101;totals.forEach((t,i)=>{if(t){const r=done[i]/t;if(r<weakRate){weakRate=r;weak=names[i]}}});
+      return{weak};
+    }
+    async function loadActive(){
+      try{const r=await fetch('./habits.csv',{cache:'no-store'});if(!r.ok)throw new Error('habits.csv not found');state.csv=await r.text();render(state.csv)}
+      catch(e){document.getElementById('sub').textContent='No dashboard data loaded';document.getElementById('app').innerHTML=`<div class="card">Upload a Habit CSV below.<br><span class="msg">${esc(e.message)}</span></div>`}
+    }
+    document.getElementById('period').onchange=e=>{state.period=Number(e.target.value);if(state.rows.length)render(state.csv)};
+    document.getElementById('habitView').onchange=e=>{state.view=e.target.value;if(state.rows.length)render(state.csv)};
+    document.getElementById('csvLoad').onclick=async()=>{const f=document.getElementById('csvFile').files[0];if(!f)return message('Choose a Habit CSV first.');try{state.csv=await f.text();parseCSV(state.csv);render(state.csv);message(`Previewed ${esc(f.name)}. It was not written to GitHub.`)}catch(e){message(e.message)}};
+    document.getElementById('paramsLoad').onclick=async()=>{const f=document.getElementById('paramsFile').files[0];if(!f)return message('Choose a Parameters JSON file first.');try{const p=JSON.parse(await f.text());state.params={plannedExceptions:Array.isArray(p.plannedExceptions)?p.plannedExceptions:[],categories:Array.isArray(p.categories)?p.categories:[]};if(state.rows.length)render(state.csv);message(`Loaded ${esc(f.name)} parameters.`)}catch(e){message('Could not load parameters: '+e.message)}};
+    document.getElementById('reflectionLoad').onclick=async()=>{const f=document.getElementById('reflectionFile').files[0];if(!f)return message('Choose a JSON or Markdown reflection file first.');try{const text=await f.text();if(f.name.toLowerCase().endsWith('.json')){const p=JSON.parse(text);state.reflections=Array.isArray(p)?p:(p.reflections||[])}else{state.reflections.push({month:'',easy:'',blocked:'',next:text,imported:f.name})}renderReflectionTimeline();message(`Imported ${esc(f.name)}.`)}catch(e){message('Could not import reflections: '+e.message)}};
+    document.getElementById('reflectionSave').onclick=()=>{const entry={month:document.getElementById('reflectionMonth').value,easy:document.getElementById('reflectionEasy').value.trim(),blocked:document.getElementById('reflectionBlocked').value.trim(),next:document.getElementById('reflectionNext').value.trim(),savedAt:new Date().toISOString()};if(!entry.month)return message('Choose a month for the reflection.');state.reflections=[...state.reflections.filter(r=>r.month!==entry.month),entry].sort((a,b)=>(a.month||'').localeCompare(b.month||''));renderReflectionTimeline();message(`Saved ${entry.month} reflection in this tab.`)};
+    function reflectionMarkdown(r){return `# ${r.month||'Imported reflection'}\n\n- Easier: ${r.easy||''}\n- Blocked: ${r.blocked||''}\n- Next: ${r.next||''}\n`}
+    function renderReflectionTimeline(){const e=document.getElementById('messages');const latest=state.reflections.slice(-6).map(r=>`<div class="card msg"><strong>${esc(r.month||r.imported||'Imported')}</strong><br>Easier: ${esc(r.easy||'—')}<br>Blocked: ${esc(r.blocked||'—')}<br>Next: ${esc(r.next||'—')}</div>`).join('');if(latest)e.insertAdjacentHTML('beforeend','<section><h2>Reflection timeline</h2>'+latest+'</section>')}
+    document.getElementById('reflectionDownload').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,reflections:state.reflections},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='habit-reflections.json';a.click();URL.revokeObjectURL(url)};
+    document.getElementById('reflectionMarkdownDownload').onclick=()=>{
+      const markdown=state.reflections.map(r=>`# ${r.month||r.imported||'Imported reflection'}\n\n- Easier: ${r.easy||''}\n- Blocked: ${r.blocked||''}\n- Next: ${r.next||''}\n`).join('\n');
+      const blob=new Blob([markdown],{type:'text/markdown'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='habit-reflections.md';a.click();URL.revokeObjectURL(url);
+    };
+    async function loadArchiveManifest(){try{const r=await fetch('./archives/manifest.json',{cache:'no-store'});if(!r.ok)return;const m=await r.json();const select=document.getElementById('archive');m.files.forEach(file=>{const o=document.createElement('option');o.value=file;o.textContent=file;select.appendChild(o)})}catch(e){}}
+    document.getElementById('archive').onchange=async e=>{if(e.target.value==='active'){loadActive();return}try{const r=await fetch('./archives/'+encodeURIComponent(e.target.value),{cache:'no-store'});if(!r.ok)throw new Error('Archive not found');state.csv=await r.text();render(state.csv)}catch(err){message(err.message)}};
+    loadArchiveManifest();loadActive();
+  </script>
+</body>
+</html>

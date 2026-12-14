@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "plannedExceptions": [
+    {
+      "habit": "תפילין",
+      "date": "2026-12-19",
+      "reason": "Not planned on Saturday"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Morning",
+      "habits": [
+        "1. שחרית",
+        "5 דקות לשחרית"
+      ]
+    }
+  ]
+}
