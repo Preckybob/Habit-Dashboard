@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "habitSchedules": [
+    {
+      "habit": "קום כארי  VAMOS!!",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sunday"]
+    },
+    {
+      "habit": "1. תפילין",
+      "days": ["Monday", "Tuesday", "Wednesday", "Friday", "Sunday"]
+    },
+    {
+      "habit": "1. שחרית",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "Oud",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "1. מנחה",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "1. ערבית",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "לימוד קריאת התורה",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Sunday"]
+    },
+    {
+      "habit": "2/3 meals were Healthy and light?",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "Night Routine Trigger",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "אתמול קריאת שמע על המטה",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    }
+  ],
+  "excludedHabits": [
+    "5 דקות לשחרית",
+    "Pause and contemplate your commitments"
+  ],
+  "categories": [
+    {
+      "name": "Reset",
+      "habits": [
+        "קום כארי  VAMOS!!",
+        "Night Routine Trigger",
+        "אתמול קריאת שמע על המטה"
+      ]
+    },
+    {
+      "name": "Prayer",
+      "habits": [
+        "1. תפילין",
+        "1. שחרית",
+        "1. מנחה",
+        "1. ערבית"
+      ]
+    },
+    {
+      "name": "Developing Habits",
+      "habits": [
+        "Oud",
+        "לימוד קריאת התורה",
+        "2/3 meals were Healthy and light?"
+      ]
+    }
+  ]
+}

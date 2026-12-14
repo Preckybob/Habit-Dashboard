@@ -1,6 +1,6 @@
 # Habit Dashboard
 
-This repository is a static GitHub Pages dashboard. It reads [habits.csv](./habits.csv) and optional [habit-parameters.example.json](./habit-parameters.example.json).
+This repository is a static GitHub Pages dashboard. It reads [habits.csv](./habits.csv) and automatically loads [momentum-habits-2026-12-14-parameters.json](./momentum-habits-2026-12-14-parameters.json) when present. You can also upload [habit-parameters.example.json](./habit-parameters.example.json) manually.
 
 ## Publish on GitHub Pages
 
@@ -16,22 +16,24 @@ GitHub Pages is public. Do not upload sensitive habit data to a public repositor
 
 Replace `habits.csv` in the repository with a full Momentum CSV export. The dashboard automatically uses habits from the CSV and the latest CSV date for period calculations.
 
-## Planned exceptions
+## Habit schedules and categories
 
-Upload the Parameters JSON button in the browser. Example:
+Parameters JSON uses weekday schedules to define when each habit counts. A missed day on an unplanned weekday is excluded from totals. Example:
 
 ```json
 {
-  "plannedExceptions": [
-    {"habit": "תפילין", "date": "2026-12-19", "reason": "Not planned"}
+  "habitSchedules": [
+    {"habit": "תפילין", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sunday"]},
+    {"habit": "1. שחרית", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
   ],
+  "excludedHabits": [],
   "categories": [
-    {"name": "Morning", "habits": ["1. שחרית", "5 דקות לשחרית"]}
+    {"name": "Morning", "habits": ["1. שחרית"]}
   ]
 }
 ```
 
-Only matching false rows are excluded. Habit names beginning with `!` automatically create a separate `!` category while remaining in All habits.
+Only dates matching a habit's planned weekday count toward completion, streaks, period comparisons, and charts. Habits in `excludedHabits` are removed from the dashboard. Habit names beginning with `!` automatically create a separate `!` category while remaining in All habits.
 
 ## Archives
 

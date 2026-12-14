@@ -1,12 +1,16 @@
 {
   "version": 1,
-  "plannedExceptions": [
+  "habitSchedules": [
     {
-      "habit": "תפילין",
-      "date": "2026-12-19",
-      "reason": "Not planned on Saturday"
+      "habit": "1. שחרית",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    },
+    {
+      "habit": "5 דקות לשחרית",
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Sunday"]
     }
   ],
+  "excludedHabits": [],
   "categories": [
     {
       "name": "Morning",
