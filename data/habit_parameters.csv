@@ -1,0 +1,14 @@
+code,name,category,type,days,yom_tov,chol_hamoed,log_offset,start_date,end_date,ready_score
+A001,קום כארי VAMOS!!,,check,1234567,yes,yes,0,2026-12-12,,90
+A002,תפילין,1,check,123456,no,no,0,2026-11-11,,90
+A003,מנחה,1,check,1234567,yes,yes,0,2026-10-14,,90
+A004,ערבית,1,check,1234567,yes,yes,0,2026-10-14,,90
+A005,שחרית,1,check,1234567,yes,yes,0,2026-10-14,,90
+A006,קריאת שמע על המטה,1,check,1234567,yes,yes,-1,2026-11-20,,90
+A007,5 דקות לשחרית,,check,1234567,yes,yes,0,2026-12-03,2026-12-09,90
+A008,Pause and contemplate your commitments,,check,1234567,yes,yes,0,2026-12-07,2026-12-09,90
+A009,לימוד קריאת התורה,,check,1234567,yes,yes,0,2026-11-25,,90
+A010,Oud,,check,123456,no,yes,0,2026-11-22,,90
+A011,2/3 meals were Healthy and light?,,check,1234567,yes,yes,0,2026-11-23,,90
+A012,Sleep,,hours,1234567,yes,yes,-1,2026-12-15,,
+A013,Night Routine Trigger,,check,1234567,yes,yes,0,2026-11-21,,90

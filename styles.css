@@ -1,0 +1,150 @@
+:root {
+  --white: #FFFFFF;
+  --cream: #F7F3EA;
+  --blue: #1F3A5F;
+  --sky: #3B6EA8;
+  --gold: #C9A227;
+  --green: #2E7D4F;
+  --amber: #D9731A;
+  --ink: #263544;
+  --muted: #68768a;
+  --line: #e5e0d4;
+  --shadow: 0 10px 30px rgba(31, 58, 95, .08);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--cream);
+  font-family: "Heebo", system-ui, sans-serif;
+  min-height: 100vh;
+}
+h1, h2, h3, .brand { font-family: "Frank Ruhl Libre", Georgia, serif; color: var(--blue); }
+button, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  height: 76px;
+  padding: 0 5vw;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.brand {
+  border: 0; background: none; display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 700;
+}
+.brand-mark {
+  width: 40px; height: 40px; border: 1px solid var(--gold); border-radius: 50%;
+  display: grid; place-items: center; color: var(--gold); direction: rtl;
+}
+.desktop-nav { display: flex; gap: 4px; margin-left: 18px; }
+.desktop-nav button {
+  border: 0; background: transparent; color: var(--muted); padding: 12px 13px;
+  border-radius: 8px;
+}
+.desktop-nav button.active { color: var(--blue); background: #edf3f8; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.pill, select {
+  border: 1px solid var(--line); background: white; color: var(--blue);
+  border-radius: 999px; padding: 8px 12px;
+}
+.data-through { font-size: 12px; color: var(--muted); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 34px 24px 100px; min-height: calc(100vh - 76px); }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.page-heading h1 { margin: 0; font-size: 38px; }
+.page-heading p { margin: 4px 0 0; color: var(--muted); direction: rtl; }
+.period-controls { display: flex; align-items: center; gap: 8px; }
+.period-controls button { width: 36px; height: 36px; border: 1px solid var(--line); background: white; border-radius: 50%; color: var(--blue); }
+
+.card { background: white; border: 1px solid rgba(229,224,212,.8); border-radius: 18px; box-shadow: var(--shadow); }
+.card-pad { padding: 22px; }
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.score-block { display: flex; align-items: baseline; gap: 8px; }
+.score-large { font-size: 52px; font-family: "Frank Ruhl Libre", Georgia, serif; color: var(--blue); }
+.score-large small { font-size: 18px; color: var(--muted); }
+.chart-wrap { height: 280px; position: relative; }
+.chart-small { height: 180px; }
+
+.category-card { padding: 18px; }
+.category-card h3 { margin: 0 0 14px; }
+.category-card .score-large { font-size: 36px; }
+.bell { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.bell-dot { width: 9px; height: 9px; border-radius: 50%; }
+.green { color: var(--green); } .green-bg { background: var(--green); }
+.amber { color: var(--amber); } .amber-bg { background: var(--amber); }
+.blue { color: var(--sky); } .blue-bg { background: var(--sky); }
+.muted { color: var(--muted); }
+
+.habit-card { padding: 18px; text-align: left; border: 1px solid var(--line); width: 100%; background: white; border-radius: 14px; }
+.habit-card:hover { border-color: var(--sky); transform: translateY(-1px); }
+.habit-card h3 { margin: 8px 0 6px; direction: rtl; text-align: right; }
+.habit-card .top { display: flex; justify-content: space-between; }
+.level { color: var(--sky); font-weight: 700; }
+.habits-layout { display: grid; grid-template-columns: 1fr 260px; gap: 20px; }
+.aside { align-self: start; position: sticky; top: 96px; }
+
+.warning-panel {
+  position: fixed; right: 18px; bottom: 18px; max-width: 420px; max-height: 40vh;
+  overflow: auto; z-index: 50; background: #fff8e8; border: 1px solid #dccb92;
+  border-radius: 12px; padding: 14px; box-shadow: var(--shadow); font-size: 13px;
+}
+.warning-panel button { float: right; border: 0; background: none; }
+.empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+.empty h2 { color: var(--blue); }
+
+.list-section { margin-top: 22px; }
+.list-section h2 { font-size: 20px; }
+.compact-list { display: grid; gap: 8px; }
+.compact-list button { text-align: left; border: 1px solid var(--line); background: white; border-radius: 10px; padding: 12px 14px; }
+.compact-list button span { float: right; }
+
+.bottom-nav { display: none; }
+.ladder { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; }
+.step { min-width: 150px; border: 2px solid var(--line); border-radius: 12px; padding: 12px; background: white; }
+.step.counting { border-color: var(--sky); }
+.step.trial { border-style: dotted; }
+.step.stopped { opacity: .55; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+
+.pattern-text { text-align: center; color: var(--muted); background: #edf3f8; border-radius: 12px; padding: 12px; }
+.sleep-metric { text-align: center; padding: 18px; }
+.sleep-metric strong { display: block; font-size: 32px; color: var(--blue); }
+
+@media (max-width: 760px) {
+  .topbar { height: 62px; padding: 0 14px; }
+  .desktop-nav { display: none; }
+  .brand { font-size: 16px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .header-actions { gap: 6px; }
+  .data-through { display: none; }
+  main { padding: 24px 14px 88px; }
+  .page-heading { align-items: start; }
+  .page-heading h1 { font-size: 31px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .habits-layout { grid-template-columns: 1fr; }
+  .aside { position: static; }
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; bottom: 0; left: 0; right: 0;
+    height: 68px; background: white; border-top: 1px solid var(--line); z-index: 30;
+  }
+  .bottom-nav button { border: 0; background: white; color: var(--muted); display: grid; place-content: center; gap: 1px; }
+  .bottom-nav button.active { color: var(--blue); }
+  .bottom-nav span { font-size: 18px; }
+  .bottom-nav small { font-size: 11px; }
+  .warning-panel { left: 10px; right: 10px; bottom: 78px; }
+}
